@@ -20,3 +20,122 @@ df.to_csv('property_prices.csv', index=False)
 
 print("CSV file 'property_prices.csv' has been created successfully!")
 display(df)
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+# 1. Load Dataset
+df = pd.read_csv("property_prices.csv")
+
+# 2. Explore Dataset
+print("First 5 rows:")
+print(df.head())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# 3. Separate Features and Target
+X = df[['Area (sq ft)']]
+Y = df["Price (₹ Lakhs)"]
+
+# 4. Visualize Original Data
+plt.scatter(X, Y, color='blue', label="Actual Data")
+
+plt.xlabel("Area (sq ft)")
+plt.ylabel("Price (₹ Lakhs)")
+plt.title("Property Prices vs Area")
+plt.legend()
+plt.show()
+
+# 5. Split Dataset
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42
+)
+
+# 6. Create Model
+model = LinearRegression()
+
+# 7. Train Model
+model.fit(X_train, Y_train)
+
+print("\nModel Training Completed")
+
+# 8. Predict Test Data
+predictions = model.predict(X_test)
+
+# 9. Evaluate Model
+mae = mean_absolute_error(Y_test, predictions)
+mse = mean_squared_error(Y_test, predictions)
+rmse = np.sqrt(mse)
+r2 = r2_score(Y_test, predictions)
+
+print("\nModel Evaluation")
+print(f"MAE: {mae:.2f}")
+print(f"MSE: {mse:.2f}")
+print(f"RMSE: {rmse:.2f}")
+print(f"R2 Score: {r2:.2f}")
+
+# 10. Display Actual vs Predicted Prices
+results = pd.DataFrame({
+    "Actual Price": Y_test,
+    "Predicted Price": predictions
+})
+
+print("\nActual vs Predicted Prices:")
+print(results)
+
+# 11. Display Model Coefficient and Intercept
+print("\nModel Parameters")
+print(f"Slope (Coefficient): {model.coef_[0]:.2f}")
+print(f"Intercept: {model.intercept_:.2f}")
+
+print("\nLinear Regression Equation:")
+print(f"Price = {model.coef_[0]:.2f} * Area + {model.intercept_:.2f}")
+
+# 12. Predict New House Price
+new_house = pd.DataFrame({
+    "Area (sq ft)": [1600]
+})
+
+predicted_price = model.predict(new_house)
+
+print("\nNew House Price Prediction")
+print(f"Area: 1600 sq ft")
+print(f"Predicted Price: ₹{predicted_price[0]:.2f} Lakhs")
+
+# 13. Plot Regression Line
+area_values = np.linspace(
+    X["Area (sq ft)"].min(),
+    X["Area (sq ft)"].max(),
+    100
+)
+
+area_df = pd.DataFrame({
+    "Area (sq ft)": area_values
+})
+
+price_values = model.predict(area_df)
+
+plt.scatter(X, Y, color='blue', label="Actual Data")
+
+plt.plot(
+    area_values,
+    price_values,
+    color='red',
+    linewidth=2,
+    label="Regression Line"
+)
+
+plt.xlabel("Area (sq ft)")
+plt.ylabel("Price (₹ Lakhs)")
+plt.title("House Price Prediction using Linear Regression")
+plt.legend()
+plt.show()  
